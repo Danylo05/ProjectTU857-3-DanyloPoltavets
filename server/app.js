@@ -50,6 +50,46 @@ app.get('/api/recipes', async (req, res) => {
   }
 });
 
+
+// Get one recipe with its ingredients and reviews
+app.get('/api/recipes/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id)) {
+      return res.status(400).json({ error: 'Invalid recipe id' });
+    }
+
+    const recipeResult = await pool.query(
+      'SELECT * FROM recipes WHERE id = $1',
+      [id]
+    );
+
+    if (recipeResult.rows.length === 0) {
+      return res.status(404).json({ error: 'Recipe not found' });
+    }
+
+    const ingredientsResult = await pool.query(
+      'SELECT name, quantity FROM ingredients WHERE recipe_id = $1 ORDER BY id',
+      [id]
+    );
+
+    const reviewsResult = await pool.query(
+      'SELECT id, author_name, rating, comment, created_at FROM reviews WHERE recipe_id = $1 ORDER BY created_at DESC',
+      [id]
+    );
+
+    res.json({
+      ...recipeResult.rows[0],
+      ingredients: ingredientsResult.rows,
+      reviews: reviewsResult.rows
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Database error' });
+  }
+});
+
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, async () => {
