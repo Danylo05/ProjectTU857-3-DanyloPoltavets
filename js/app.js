@@ -1,18 +1,36 @@
+// Wire up the search input (debounced)
+const searchInput = document.getElementById('searchInput');
+let debounceTimer;
 
+if (searchInput) {
+  searchInput.addEventListener('input', (e) => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => {
+      loadRecipes(e.target.value.trim());
+    }, 250);   // wait 250ms after the user stops typing
+  });
+}
 
 const recipesContainer = document.getElementById('recipes');
 const loadingEl = document.getElementById('loading');
 const errorEl = document.getElementById('error');
 
 // Fetch recipes from the API and render them as cards
-async function loadRecipes() {
+async function loadRecipes(query = '') {
+  loadingEl.classList.remove('d-none');
+  errorEl.classList.add('d-none');
+
   try {
-    const res = await fetch('/api/recipes');
+    const url = query
+      ? `/api/recipes?q=${encodeURIComponent(query)}`
+      : '/api/recipes';
+
+    const res = await fetch(url);
     if (!res.ok) throw new Error(`Server responded ${res.status}`);
     const recipes = await res.json();
 
     loadingEl.classList.add('d-none');
-    renderRecipes(recipes);
+    renderRecipes(recipes, query);
   } catch (err) {
     console.error(err);
     loadingEl.classList.add('d-none');
@@ -21,9 +39,12 @@ async function loadRecipes() {
   }
 }
 
-function renderRecipes(recipes) {
+function renderRecipes(recipes, query = '') {
   if (!recipes.length) {
-    recipesContainer.innerHTML = '<p class="text-secondary">No recipes yet.</p>';
+    recipesContainer.innerHTML = `
+      <p class="text-secondary">
+        No recipes found${query ? ` for "<strong>${escapeHtml(query)}</strong>"` : ''}.
+      </p>`;
     return;
   }
 

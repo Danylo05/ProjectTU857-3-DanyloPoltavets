@@ -16,10 +16,23 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running' });
 });
 
-// Get all recipes from Postgres
+// Get recipes from Postgres, with optional search on title + cuisine
 app.get('/api/recipes', async (req, res) => {
   try {
-    const result = await pool.query('SELECT * FROM recipes ORDER BY id');
+    const q = req.query.q ? `%${req.query.q}%` : null;
+
+    let sql, params;
+    if (q) {
+      sql = `SELECT * FROM recipes
+             WHERE title ILIKE $1 OR cuisine ILIKE $1
+             ORDER BY id`;
+      params = [q];
+    } else {
+      sql = 'SELECT * FROM recipes ORDER BY id';
+      params = [];
+    }
+
+    const result = await pool.query(sql, params);
     res.json(result.rows);
   } catch (err) {
     console.error(err);
@@ -28,18 +41,13 @@ app.get('/api/recipes', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
 
-// debuging: test DB connection on server start
 app.listen(PORT, async () => {
   console.log(`Server running on http://localhost:${PORT}`);
   try {
-    const r = await pool.query('SELECT current_database(), current_schema(), current_user');
+    const r = await pool.query('SELECT current_database(), current_user');
     console.log('DB connected to:', r.rows[0]);
   } catch (e) {
     console.error('DB connection test failed:', e.message);
   }
 });
-
