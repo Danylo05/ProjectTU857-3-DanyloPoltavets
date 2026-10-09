@@ -19,18 +19,28 @@ app.get('/api/health', (req, res) => {
 // Get recipes from Postgres, with optional search on title + cuisine
 app.get('/api/recipes', async (req, res) => {
   try {
-    const q = req.query.q ? `%${req.query.q}%` : null;
+    const { q, cuisine, maxTime } = req.query;
 
-    let sql, params;
+    const conditions = [];
+    const params = [];
+
     if (q) {
-      sql = `SELECT * FROM recipes
-             WHERE title ILIKE $1 OR cuisine ILIKE $1
-             ORDER BY id`;
-      params = [q];
-    } else {
-      sql = 'SELECT * FROM recipes ORDER BY id';
-      params = [];
+      params.push(`%${q}%`);
+      conditions.push(`(title ILIKE $${params.length} OR cuisine ILIKE $${params.length})`);
     }
+
+    if (cuisine) {
+      params.push(cuisine);
+      conditions.push(`cuisine = $${params.length}`);
+    }
+
+    if (maxTime) {
+      params.push(Number(maxTime));
+      conditions.push(`prep_time <= $${params.length}`);
+    }
+
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+    const sql = `SELECT * FROM recipes ${where} ORDER BY id`;
 
     const result = await pool.query(sql, params);
     res.json(result.rows);

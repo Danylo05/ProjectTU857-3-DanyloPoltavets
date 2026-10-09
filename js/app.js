@@ -1,30 +1,37 @@
-// Wire up the search input (debounced)
-const searchInput = document.getElementById('searchInput');
-let debounceTimer;
-
-if (searchInput) {
-  searchInput.addEventListener('input', (e) => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      loadRecipes(e.target.value.trim());
-    }, 250);   // wait 250ms after the user stops typing
-  });
-}
-
+// Grab DOM elements
 const recipesContainer = document.getElementById('recipes');
 const loadingEl = document.getElementById('loading');
 const errorEl = document.getElementById('error');
+const searchInput = document.getElementById('searchInput');
+const cuisineFilter = document.getElementById('cuisineFilter');
+const timeFilter = document.getElementById('timeFilter');
 
-// Fetch recipes from the API and render them as cards
-async function loadRecipes(query = '') {
+// Debounce helper — delays calling a function until the user pauses
+function debounce(fn, delay = 250) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+// Fetch recipes with all current filters applied
+async function loadRecipes() {
+  const query = searchInput?.value.trim() || '';
+  const cuisine = cuisineFilter?.value || '';
+  const maxTime = timeFilter?.value || '';
+
+  const params = new URLSearchParams();
+  if (query)   params.set('q', query);
+  if (cuisine) params.set('cuisine', cuisine);
+  if (maxTime) params.set('maxTime', maxTime);
+
+  const url = params.toString() ? `/api/recipes?${params}` : '/api/recipes';
+
   loadingEl.classList.remove('d-none');
   errorEl.classList.add('d-none');
 
   try {
-    const url = query
-      ? `/api/recipes?q=${encodeURIComponent(query)}`
-      : '/api/recipes';
-
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Server responded ${res.status}`);
     const recipes = await res.json();
@@ -39,6 +46,7 @@ async function loadRecipes(query = '') {
   }
 }
 
+// Render recipes as responsive Bootstrap cards
 function renderRecipes(recipes, query = '') {
   if (!recipes.length) {
     recipesContainer.innerHTML = `
@@ -74,4 +82,11 @@ function escapeHtml(str) {
     .replaceAll("'", '&#39;');
 }
 
+// Wire up filters (search is debounced, dropdowns fire immediately)
+const debouncedLoad = debounce(loadRecipes);
+searchInput?.addEventListener('input', debouncedLoad);
+cuisineFilter?.addEventListener('change', loadRecipes);
+timeFilter?.addEventListener('change', loadRecipes);
+
+// Initial load
 loadRecipes();

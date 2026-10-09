@@ -32,14 +32,36 @@
       <h1 class="display-6 fw-bold">Find your next meal</h1>
       <p class="lead text-secondary">Browse recipes from around the world.</p>
       <div class="row justify-content-center mt-3">
-        <div class="col-12 col-md-8 col-lg-6">
-          <input
-            type="search"
-            id="searchInput"
-            class="form-control form-control-lg"
-            placeholder="Search recipes... (coming soon)"
-          >
-        </div>
+        <div class="col-12 col-md-10 col-lg-8">
+  <div class="row g-2">
+    <div class="col-12 col-md-6">
+      <input
+        type="search"
+        id="searchInput"
+        class="form-control form-control-lg"
+        placeholder="Search recipes..."
+      >
+    </div>
+    <div class="col-6 col-md-3">
+      <select id="cuisineFilter" class="form-select form-select-lg">
+        <option value="">All cuisines</option>
+        <option value="Italian">Italian</option>
+        <option value="Indian">Indian</option>
+        <option value="Japanese">Japanese</option>
+        <option value="Mexican">Mexican</option>
+        <option value="French">French</option>
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <select id="timeFilter" class="form-select form-select-lg">
+        <option value="">Any time</option>
+        <option value="15">≤ 15 min</option>
+        <option value="30">≤ 30 min</option>
+        <option value="60">≤ 60 min</option>
+      </select>
+    </div>
+  </div>
+</div>
       </div>
     </div>
   </section>
