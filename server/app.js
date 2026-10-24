@@ -1,6 +1,8 @@
 const express = require('express');
 const path = require('path');
+const session = require('express-session'); // NEW
 const pool = require('./db');
+const { router: authRouter, requireLogin } = require('./auth'); // NEW
 require('dotenv').config();
 
 const app = express();
@@ -10,6 +12,22 @@ app.use(express.json());
 
 // Serve everything in the root folder as static files (index.html, style.css, etc.)
 app.use(express.static(path.join(__dirname, '..')));
+
+// NEW: Session middleware
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'fallback_secret_for_dev',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: false,
+    maxAge: 1000 * 60 * 60 * 24 * 7 // 1 week
+  }
+}));
+
+// NEW: Mount auth routes
+app.use('/api/auth', authRouter);
 
 // Health check
 app.get('/api/health', (req, res) => {
