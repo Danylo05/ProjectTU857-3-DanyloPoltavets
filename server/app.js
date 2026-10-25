@@ -161,6 +161,29 @@ app.delete('/api/favourites/:recipeId', requireLogin, async (req, res) => {
   }
 });
 
+// POST /api/recipes — create a new recipe (protected)
+app.post('/api/recipes', requireLogin, async (req, res) => {
+  try {
+    const { title, cuisine, prep_time, description } = req.body;
+
+    if (!title) {
+      return res.status(400).json({ error: 'Title is required' });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO recipes (title, cuisine, prep_time, description, user_id)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [title, cuisine || null, prep_time || null, description || null, req.session.user.id]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to create recipe' });
+  }
+});
+
 app.listen(PORT, async () => {
   console.log(`Server running on http://localhost:${PORT}`);
   try {

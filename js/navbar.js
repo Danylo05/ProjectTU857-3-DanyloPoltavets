@@ -14,6 +14,9 @@ async function updateNavbar() {
         <li class="nav-item">
           <a class="nav-link" href="/my-recipes.html">My Favourites</a>
         </li>
+         <li class="nav-item">
+          <a class="nav-link" href="/add-recipe.html">Add Recipe</a>
+        </li>
         <li class="nav-item">
           <span class="nav-link text-primary fw-bold ms-lg-3">Hi, ${escapeHtml(data.user.username)}</span>
         </li>
