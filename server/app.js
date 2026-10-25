@@ -184,6 +184,56 @@ app.post('/api/recipes', requireLogin, async (req, res) => {
   }
 });
 
+// PUT /api/recipes/:id — update a recipe (owner only)
+app.put('/api/recipes/:id', requireLogin, async (req, res) => {
+  try {
+    const recipeId = Number(req.params.id);
+    const { title, cuisine, prep_time, description } = req.body;
+
+    if (!title) return res.status(400).json({ error: 'Title is required' });
+
+    // Notice the AND user_id = $5 — this is the security check!
+    const result = await pool.query(
+      `UPDATE recipes 
+       SET title = $1, cuisine = $2, prep_time = $3, description = $4
+       WHERE id = $5 AND user_id = $6
+       RETURNING *`,
+      [title, cuisine || null, prep_time || null, description || null, recipeId, req.session.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      // Either the recipe doesn't exist, OR the user doesn't own it
+      return res.status(403).json({ error: 'Recipe not found or you do not have permission to edit it' });
+    }
+
+    res.json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to update recipe' });
+  }
+});
+
+// DELETE /api/recipes/:id — delete a recipe (owner only)
+app.delete('/api/recipes/:id', requireLogin, async (req, res) => {
+  try {
+    const recipeId = Number(req.params.id);
+
+    const result = await pool.query(
+      'DELETE FROM recipes WHERE id = $1 AND user_id = $2 RETURNING id',
+      [recipeId, req.session.user.id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(403).json({ error: 'Recipe not found or you do not have permission to delete it' });
+    }
+
+    res.json({ ok: true, message: 'Recipe deleted' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to delete recipe' });
+  }
+});
+
 app.listen(PORT, async () => {
   console.log(`Server running on http://localhost:${PORT}`);
   try {

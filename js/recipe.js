@@ -1,18 +1,32 @@
-// js/recipe.js
 
 const loadingEl = document.getElementById('loading');
 const errorEl = document.getElementById('error');
 const detailEl = document.getElementById('recipeDetail');
+let currentUser = null;
 
 // Read ?id=X from the URL
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
 
-if (!id) {
-  showError('No recipe specified.');
-} else {
-  loadRecipe(id);
+async function init() {
+  // 1. Check who is logged in
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'include' });
+    const data = await res.json();
+    currentUser = data.user;
+  } catch (err) {
+    console.error('Auth check failed', err);
+  }
+
+  // 2. Load the recipe
+  if (!id) {
+    showError('No recipe specified.');
+  } else {
+    loadRecipe(id);
+  }
 }
+
+init();
 
 async function loadRecipe(recipeId) {
   try {
@@ -74,6 +88,32 @@ function renderRecipe(recipe) {
     `).join('');
   } else {
     revList.innerHTML = '<p class="text-secondary">No reviews yet.</p>';
+  }
+
+    // ---  Check ownership for Edit/Delete buttons ---
+  if (currentUser && recipe.user_id === currentUser.id) {
+    const ownerActions = document.getElementById('ownerActions');
+    const deleteBtn = document.getElementById('deleteBtn');
+    
+    ownerActions.classList.remove('d-none');
+    document.getElementById('editBtn').href = `/edit-recipe.html?id=${recipe.id}`;
+
+    deleteBtn.addEventListener('click', async () => {
+      if (!confirm('Are you sure you want to delete this recipe? This cannot be undone.')) return;
+      
+      deleteBtn.disabled = true;
+      const res = await fetch(`/api/recipes/${recipe.id}`, { 
+        method: 'DELETE', 
+        credentials: 'include' 
+      });
+      
+      if (res.ok) {
+        window.location.href = '/';
+      } else {
+        alert('Failed to delete recipe');
+        deleteBtn.disabled = false;
+      }
+    });
   }
 
   detailEl.classList.remove('d-none');
