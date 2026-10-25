@@ -1,8 +1,8 @@
 const express = require('express');
 const path = require('path');
-const session = require('express-session'); // NEW
+const session = require('express-session'); // For session management
 const pool = require('./db');
-const { router: authRouter, requireLogin } = require('./auth'); // NEW
+const { router: authRouter, requireLogin } = require('./auth'); // Import auth routes and middleware
 require('dotenv').config();
 
 const app = express();
@@ -13,7 +13,7 @@ app.use(express.json());
 // Serve everything in the root folder as static files (index.html, style.css, etc.)
 app.use(express.static(path.join(__dirname, '..')));
 
-// NEW: Session middleware
+// Session middleware
 app.use(session({
   secret: process.env.SESSION_SECRET || 'fallback_secret_for_dev',
   resave: false,
@@ -26,7 +26,7 @@ app.use(session({
   }
 }));
 
-// NEW: Mount auth routes
+// Mount auth routes
 app.use('/api/auth', authRouter);
 
 // Health check
@@ -109,6 +109,57 @@ app.get('/api/recipes/:id', async (req, res) => {
 
 
 const PORT = process.env.PORT || 3000;
+
+// GET /api/favourites — get all favourites for the logged-in user
+app.get('/api/favourites', requireLogin, async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT r.* FROM recipes r
+      JOIN favourites f ON r.id = f.recipe_id
+      WHERE f.user_id = $1
+      ORDER BY f.created_at DESC
+    `, [req.session.user.id]);
+    res.json(result.rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch favourites' });
+  }
+});
+
+// POST /api/favourites/:recipeId — save a recipe
+app.post('/api/favourites/:recipeId', requireLogin, async (req, res) => {
+  try {
+    const recipeId = Number(req.params.recipeId);
+    
+    // Check if recipe exists
+    const recipe = await pool.query('SELECT id FROM recipes WHERE id = $1', [recipeId]);
+    if (recipe.rows.length === 0) return res.status(404).json({ error: 'Recipe not found' });
+
+    await pool.query(
+      'INSERT INTO favourites (user_id, recipe_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [req.session.user.id, recipeId]
+    );
+    res.json({ ok: true, message: 'Added to favourites' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to save favourite' });
+  }
+});
+
+// DELETE /api/favourites/:recipeId — remove a recipe
+app.delete('/api/favourites/:recipeId', requireLogin, async (req, res) => {
+  try {
+    const recipeId = Number(req.params.recipeId);
+    await pool.query(
+      'DELETE FROM favourites WHERE user_id = $1 AND recipe_id = $2',
+      [req.session.user.id, recipeId]
+    );
+    res.json({ ok: true, message: 'Removed from favourites' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to remove favourite' });
+  }
+});
 
 app.listen(PORT, async () => {
   console.log(`Server running on http://localhost:${PORT}`);

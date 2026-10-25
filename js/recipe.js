@@ -77,6 +77,9 @@ function renderRecipe(recipe) {
   }
 
   detailEl.classList.remove('d-none');
+
+  setupFavourites(recipe.id); // Setup favourite button if user is logged in
+
 }
 
 function showError(message) {
@@ -94,4 +97,54 @@ function escapeHtml(str) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+// Setup favourite button if user is logged in
+async function setupFavourites(recipeId) {
+  const container = document.getElementById('favouriteContainer');
+  const btn = document.getElementById('favouriteBtn');
+
+  // Check if user is logged in
+  const authRes = await fetch('/api/auth/me', { credentials: 'include' });
+  const authData = await authRes.json();
+  
+  if (!authData.user) return; // Not logged in, don't show button
+
+  // Show button
+  container.classList.remove('d-none');
+
+  // Check if already favourited
+  const favRes = await fetch('/api/favourites', { credentials: 'include' });
+  const favourites = await favRes.json();
+  let isFavourited = favourites.some(f => f.id === recipeId);
+
+  updateBtnState(isFavourited);
+
+  btn.addEventListener('click', async () => {
+    if (btn.disabled) return;
+    btn.disabled = true;
+
+    if (isFavourited) {
+      // Remove it
+      await fetch(`/api/favourites/${recipeId}`, { method: 'DELETE', credentials: 'include' });
+      updateBtnState(false);
+    } else {
+      // Add it
+      await fetch(`/api/favourites/${recipeId}`, { method: 'POST', credentials: 'include' });
+      updateBtnState(true);
+    }
+    btn.disabled = false;
+  });
+
+  function updateBtnState(saved) {
+    // Need to reassign isFavourited in outer scope
+    isFavourited = saved;
+    if (saved) {
+      btn.className = 'btn btn-danger';
+      btn.innerHTML = '❤️ Saved (Click to remove)';
+    } else {
+      btn.className = 'btn btn-outline-danger';
+      btn.innerHTML = '❤️ Save to Favourites';
+    }
+  }
 }

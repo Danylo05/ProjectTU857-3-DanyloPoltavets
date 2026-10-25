@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Favourites · Recipe App</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-light">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/">🍳 Recipe App</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto" id="navAuthLinks"></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <h1 class="display-6 fw-bold mb-4">My Favourites</h1>
+    
+    <div id="loading" class="text-center text-secondary py-4">Loading favourites...</div>
+    <div id="error" class="alert alert-danger d-none"></div>
+    
+    <div id="recipes" class="row g-4"></div>
+  </main>
+
+  <footer class="container py-4 text-center text-secondary">
+    <small>&copy; 2026 Recipe App</small>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/navbar.js"></script>
+  <script>
+    // Inline script for this page
+    const loadingEl = document.getElementById('loading');
+    const errorEl = document.getElementById('error');
+    const container = document.getElementById('recipes');
+
+    async function loadFavourites() {
+      try {
+        const res = await fetch('/api/favourites', { credentials: 'include' });
+        
+        if (res.status === 401) {
+          // Not logged in
+          window.location.href = '/login.html';
+          return;
+        }
+        
+        if (!res.ok) throw new Error('Failed to load');
+        
+        const recipes = await res.json();
+        loadingEl.classList.add('d-none');
+
+        if (recipes.length === 0) {
+          container.innerHTML = '<p class="text-secondary">You haven\'t saved any recipes yet!</p>';
+          return;
+        }
+
+        container.innerHTML = recipes.map(recipe => `
+          <div class="col-12 col-md-6 col-lg-4">
+            <a href="/recipe.html?id=${recipe.id}" class="text-decoration-none text-reset">
+              <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                  <h2 class="h5 card-title mb-1">${recipe.title}</h2>
+                  <p class="text-secondary mb-2">${recipe.cuisine}</p>
+                  <span class="badge bg-primary">${recipe.prep_time} min</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        `).join('');
+        
+      } catch (err) {
+        loadingEl.classList.add('d-none');
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('d-none');
+      }
+    }
+
+    loadFavourites();
+  </script>
+</body>
+</html>

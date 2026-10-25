@@ -7,11 +7,15 @@ async function updateNavbar() {
     const res = await fetch('/api/auth/me', { credentials: 'include' });
     const data = await res.json();
 
-    if (data.user) {
+
+  if (data.user) {
       // User is logged in
       navContainer.innerHTML = `
         <li class="nav-item">
-          <span class="nav-link text-primary fw-bold">Hi, ${escapeHtml(data.user.username)}</span>
+          <a class="nav-link" href="/my-recipes.html">My Favourites</a>
+        </li>
+        <li class="nav-item">
+          <span class="nav-link text-primary fw-bold ms-lg-3">Hi, ${escapeHtml(data.user.username)}</span>
         </li>
         <li class="nav-item">
           <button id="logoutBtn" class="btn btn-outline-secondary btn-sm mt-1 ms-lg-2">Log out</button>
