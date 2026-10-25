@@ -51,9 +51,16 @@
                 </div>
               </div>
 
-              <div class="mb-4">
+              <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
-                <textarea class="form-control" id="description" rows="3"></textarea>
+                <textarea class="form-control" id="description" rows="2"></textarea>
+              </div>
+
+              <!-- INGREDIENTS SECTION -->
+              <div class="mb-4">
+                <label class="form-label">Ingredients</label>
+                <div id="ingredientsContainer"></div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="addIngredientBtn">+ Add Ingredient</button>
               </div>
 
               <button type="submit" id="saveBtn" class="btn btn-primary w-100">Update Recipe</button>
@@ -74,25 +81,45 @@
     const errorEl = document.getElementById('errorMsg');
     const backLink = document.getElementById('backLink');
 
-    if (!recipeId) {
-      window.location.href = '/';
-    }
-
+    if (!recipeId) window.location.href = '/';
     backLink.href = `/recipe.html?id=${recipeId}`;
 
-    // 1. Fetch existing data and fill the form
+    // --- Ingredients Logic ---
+    const ingredientsContainer = document.getElementById('ingredientsContainer');
+    const addIngredientBtn = document.getElementById('addIngredientBtn');
+
+    function addIngredientRow(name = '', quantity = '') {
+      const div = document.createElement('div');
+      div.className = 'row g-2 mb-2 ingredient-row';
+      div.innerHTML = `
+        <div class="col-7"><input type="text" class="form-control form-control-sm ing-name" placeholder="Ingredient" value="${name}"></div>
+        <div class="col-3"><input type="text" class="form-control form-control-sm ing-qty" placeholder="Qty" value="${quantity}"></div>
+        <div class="col-2"><button type="button" class="btn btn-sm btn-danger w-100 remove-ing">X</button></div>
+      `;
+      div.querySelector('.remove-ing').addEventListener('click', () => div.remove());
+      ingredientsContainer.appendChild(div);
+    }
+
+    addIngredientBtn.addEventListener('click', () => addIngredientRow());
+
+    // --- Load Existing Data ---
     async function loadRecipeData() {
       try {
         const res = await fetch(`/api/recipes/${recipeId}`, { credentials: 'include' });
         if (!res.ok) throw new Error('Failed to load recipe');
-        
         const recipe = await res.json();
         
-        // Fill the form
         document.getElementById('title').value = recipe.title || '';
         document.getElementById('cuisine').value = recipe.cuisine || '';
         document.getElementById('prep_time').value = recipe.prep_time || '';
         document.getElementById('description').value = recipe.description || '';
+        
+        // Load ingredients
+        if (recipe.ingredients && recipe.ingredients.length > 0) {
+          recipe.ingredients.forEach(ing => addIngredientRow(ing.name, ing.quantity));
+        } else {
+          addIngredientRow(); // Empty row if none exist
+        }
         
         loadingEl.classList.add('d-none');
         formEl.classList.remove('d-none');
@@ -105,11 +132,10 @@
 
     loadRecipeData();
 
-    // 2. Handle form submission (PUT request)
+    // --- Form Submit ---
     formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
       errorEl.classList.add('d-none');
-      
       const saveBtn = document.getElementById('saveBtn');
       saveBtn.disabled = true;
       saveBtn.textContent = 'Saving...';
@@ -119,21 +145,22 @@
       const prep_time = document.getElementById('prep_time').value;
       const description = document.getElementById('description').value;
 
+      const ingredients = Array.from(document.querySelectorAll('.ingredient-row')).map(row => ({
+        name: row.querySelector('.ing-name').value.trim(),
+        quantity: row.querySelector('.ing-qty').value.trim()
+      })).filter(ing => ing.name !== '');
+
       try {
         const res = await fetch(`/api/recipes/${recipeId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ title, cuisine, prep_time, description })
+          body: JSON.stringify({ title, cuisine, prep_time, description, ingredients })
         });
 
         const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to update recipe');
 
-        if (!res.ok) {
-          throw new Error(data.error || 'Failed to update recipe');
-        }
-
-        // Success! Redirect back to the recipe page
         window.location.href = `/recipe.html?id=${recipeId}`;
 
       } catch (err) {

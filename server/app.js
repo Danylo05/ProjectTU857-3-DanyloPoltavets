@@ -164,20 +164,31 @@ app.delete('/api/favourites/:recipeId', requireLogin, async (req, res) => {
 // POST /api/recipes — create a new recipe (protected)
 app.post('/api/recipes', requireLogin, async (req, res) => {
   try {
-    const { title, cuisine, prep_time, description } = req.body;
+    const { title, cuisine, prep_time, description, ingredients } = req.body;
 
-    if (!title) {
-      return res.status(400).json({ error: 'Title is required' });
-    }
+    if (!title) return res.status(400).json({ error: 'Title is required' });
 
+    // 1. Insert the recipe
     const result = await pool.query(
       `INSERT INTO recipes (title, cuisine, prep_time, description, user_id)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING *`,
+       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
       [title, cuisine || null, prep_time || null, description || null, req.session.user.id]
     );
+    const newRecipe = result.rows[0];
 
-    res.status(201).json(result.rows[0]);
+    // 2. Insert the ingredients if any were provided
+    if (ingredients && ingredients.length > 0) {
+      for (const ing of ingredients) {
+        if (ing.name) {
+          await pool.query(
+            'INSERT INTO ingredients (recipe_id, name, quantity) VALUES ($1, $2, $3)',
+            [newRecipe.id, ing.name, ing.quantity || null]
+          );
+        }
+      }
+    }
+
+    res.status(201).json(newRecipe);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Failed to create recipe' });
@@ -188,22 +199,34 @@ app.post('/api/recipes', requireLogin, async (req, res) => {
 app.put('/api/recipes/:id', requireLogin, async (req, res) => {
   try {
     const recipeId = Number(req.params.id);
-    const { title, cuisine, prep_time, description } = req.body;
+    const { title, cuisine, prep_time, description, ingredients } = req.body;
 
     if (!title) return res.status(400).json({ error: 'Title is required' });
 
-    // Notice the AND user_id = $5 — this is the security check!
+    // 1. Update the recipe
     const result = await pool.query(
       `UPDATE recipes 
        SET title = $1, cuisine = $2, prep_time = $3, description = $4
-       WHERE id = $5 AND user_id = $6
-       RETURNING *`,
+       WHERE id = $5 AND user_id = $6 RETURNING *`,
       [title, cuisine || null, prep_time || null, description || null, recipeId, req.session.user.id]
     );
 
     if (result.rows.length === 0) {
-      // Either the recipe doesn't exist, OR the user doesn't own it
       return res.status(403).json({ error: 'Recipe not found or you do not have permission to edit it' });
+    }
+
+    // 2. Replace ingredients (easiest way to handle updates: delete all, re-insert)
+    await pool.query('DELETE FROM ingredients WHERE recipe_id = $1', [recipeId]);
+    
+    if (ingredients && ingredients.length > 0) {
+      for (const ing of ingredients) {
+        if (ing.name) {
+          await pool.query(
+            'INSERT INTO ingredients (recipe_id, name, quantity) VALUES ($1, $2, $3)',
+            [recipeId, ing.name, ing.quantity || null]
+          );
+        }
+      }
     }
 
     res.json(result.rows[0]);
