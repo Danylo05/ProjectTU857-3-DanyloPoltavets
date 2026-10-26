@@ -71,9 +71,9 @@ function renderRecipes(recipes, query = '') {
       <a href="/recipe.html?id=${recipe.id}" class="text-decoration-none text-reset">
         <div class="card h-100 shadow-sm">
           <img src="${recipe.image_url || 'https://via.placeholder.com/500x300?text=No+Image'}" 
-               class="card-img-top" 
-               alt="${escapeHtml(recipe.title)}"
-               style="height: 200px; object-fit: cover;">
+          class="card-img-top w-100" 
+          alt="${escapeHtml(recipe.title)}"
+          style="height: 200px; object-fit: cover;">
           <div class="card-body">
             <h2 class="h5 card-title mb-1">${escapeHtml(recipe.title)}</h2>
             <p class="text-secondary mb-2">
