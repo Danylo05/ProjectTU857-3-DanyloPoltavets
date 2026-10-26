@@ -126,6 +126,14 @@ function renderRecipe(recipe) {
 
   setupFavourites(recipe.id); // Setup favourite button if user is logged in
 
+  // Instructions
+  const instEl = document.getElementById('recipeInstructions');
+  if (recipe.instructions) {
+    instEl.textContent = recipe.instructions;
+    instEl.style.whiteSpace = 'pre-wrap'; // Respects \n line breaks
+  } else {
+    instEl.innerHTML = '<span class="text-secondary">No instructions provided.</span>';
+  }
 }
 
 function showError(message) {

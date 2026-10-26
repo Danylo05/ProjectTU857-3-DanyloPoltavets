@@ -55,6 +55,11 @@
                 <textarea class="form-control" id="description" rows="2"></textarea>
               </div>
 
+              <div class="mb-3">
+                <label for="instructions" class="form-label">Instructions / Method</label>
+                <textarea class="form-control" id="instructions" rows="5" placeholder="1. Chop the onions...&#10;2. Fry until golden..."></textarea>
+              </div>
+
               <!-- Image URL -->
               <div class="mb-3">
                 <label for="image_url" class="form-label">Image URL (Optional)</label>
@@ -116,6 +121,10 @@
       const prep_time = document.getElementById('prep_time').value;
       const description = document.getElementById('description').value;
       const image_url = document.getElementById('image_url').value;
+      const instructions = document.getElementById('instructions').value;
+      
+      // Add to JSON payload:
+      body: JSON.stringify({ title, cuisine, prep_time, description, image_url, instructions, ingredients })
 
       // Collect ingredients from the rows
       const ingredients = Array.from(document.querySelectorAll('.ingredient-row')).map(row => ({

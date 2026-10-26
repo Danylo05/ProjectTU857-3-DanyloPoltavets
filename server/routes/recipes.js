@@ -78,13 +78,13 @@ router.get('/:id', async (req, res) => {
 // POST new recipe (protected)
 router.post('/', requireLogin, async (req, res) => {
   try {
-    const { title, cuisine, prep_time, description, image_url, ingredients } = req.body;
+const { title, cuisine, prep_time, description, image_url, instructions, ingredients } = req.body;
     if (!title) return res.status(400).json({ error: 'Title is required' });
 
     const result = await pool.query(
-      `INSERT INTO recipes (title, cuisine, prep_time, description, image_url, user_id)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-      [title, cuisine || null, prep_time || null, description || null, image_url || null, req.session.user.id]
+      `INSERT INTO recipes (title, cuisine, prep_time, description, image_url, instructions, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+      [title, cuisine || null, prep_time || null, description || null, image_url || null, instructions || null, req.session.user.id]
     );
     const newRecipe = result.rows[0];
 
@@ -109,13 +109,14 @@ router.post('/', requireLogin, async (req, res) => {
 router.put('/:id', requireLogin, async (req, res) => {
   try {
     const recipeId = Number(req.params.id);
-    const { title, cuisine, prep_time, description, image_url, ingredients } = req.body;
+    const { title, cuisine, prep_time, description, image_url, instructions, ingredients } = req.body;
     if (!title) return res.status(400).json({ error: 'Title is required' });
 
     const result = await pool.query(
-      `UPDATE recipes SET title = $1, cuisine = $2, prep_time = $3, description = $4, image_url = $5
-       WHERE id = $6 AND user_id = $7 RETURNING *`,
-      [title, cuisine || null, prep_time || null, description || null, image_url || null, recipeId, req.session.user.id]
+      `UPDATE recipes 
+       SET title = $1, cuisine = $2, prep_time = $3, description = $4, image_url = $5, instructions = $6
+       WHERE id = $7 AND user_id = $8 RETURNING *`,
+      [title, cuisine || null, prep_time || null, description || null, image_url || null, instructions || null, recipeId, req.session.user.id]
     );
 
     if (result.rows.length === 0) return res.status(403).json({ error: 'Recipe not found or you do not have permission' });

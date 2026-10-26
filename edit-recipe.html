@@ -55,6 +55,11 @@
                 <label for="description" class="form-label">Description</label>
                 <textarea class="form-control" id="description" rows="2"></textarea>
               </div>
+
+              <div class="mb-3">
+                <label for="instructions" class="form-label">Instructions / Method</label>
+                <textarea class="form-control" id="instructions" rows="5" placeholder="1. Chop the onions...&#10;2. Fry until golden..."></textarea>
+              </div>
               
               <!-- Image URL -->
               <div class="mb-3">
@@ -86,6 +91,7 @@
     const formEl = document.getElementById('editRecipeForm');
     const errorEl = document.getElementById('errorMsg');
     const backLink = document.getElementById('backLink');
+    
 
     if (!recipeId) window.location.href = '/';
     backLink.href = `/recipe.html?id=${recipeId}`;
@@ -120,6 +126,7 @@
         document.getElementById('prep_time').value = recipe.prep_time || '';
         document.getElementById('description').value = recipe.description || '';
         document.getElementById('image_url').value = recipe.image_url || '';
+        document.getElementById('instructions').value = recipe.instructions || '';
         
         // Load ingredients
         if (recipe.ingredients && recipe.ingredients.length > 0) {
@@ -157,6 +164,10 @@
         name: row.querySelector('.ing-name').value.trim(),
         quantity: row.querySelector('.ing-qty').value.trim()
       })).filter(ing => ing.name !== '');
+
+      const instructions = document.getElementById('instructions').value;
+      // Add to JSON payload:
+      body: JSON.stringify({ title, cuisine, prep_time, description, image_url, instructions, ingredients })
 
       try {
         const res = await fetch(`/api/recipes/${recipeId}`, {
