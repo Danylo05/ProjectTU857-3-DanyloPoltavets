@@ -37,7 +37,7 @@ app.get('/api/health', (req, res) => {
 // Get recipes from Postgres, with optional search on title + cuisine
 app.get('/api/recipes', async (req, res) => {
   try {
-    const { q, cuisine, maxTime } = req.query;
+    const { q, cuisine, maxTime, sort } = req.query; // Added sort
 
     const conditions = [];
     const params = [];
@@ -58,7 +58,15 @@ app.get('/api/recipes', async (req, res) => {
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-    const sql = `SELECT * FROM recipes ${where} ORDER BY id`;
+    
+    // --- NEW SORTING LOGIC ---
+    let orderBy = 'ORDER BY id DESC'; // Default: newest first
+    if (sort === 'time_asc')  orderBy = 'ORDER BY prep_time ASC';
+    if (sort === 'time_desc') orderBy = 'ORDER BY prep_time DESC';
+    if (sort === 'alpha')     orderBy = 'ORDER BY title ASC';
+    if (sort === 'newest')    orderBy = 'ORDER BY id DESC';
+
+    const sql = `SELECT * FROM recipes ${where} ${orderBy}`;
 
     const result = await pool.query(sql, params);
     res.json(result.rows);
@@ -104,6 +112,20 @@ app.get('/api/recipes/:id', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Database error' });
+  }
+});
+
+// GET /api/cuisines — get a unique list of all cuisines in the DB
+app.get('/api/cuisines', async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT DISTINCT cuisine FROM recipes WHERE cuisine IS NOT NULL AND cuisine != '' ORDER BY cuisine"
+    );
+    // Return a simple array of strings, e.g., ["American", "Dessert", "French"]
+    res.json(result.rows.map(row => row.cuisine));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Failed to fetch cuisines' });
   }
 });
 
