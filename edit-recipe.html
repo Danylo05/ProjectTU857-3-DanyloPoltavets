@@ -84,14 +84,13 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="/js/navbar.js"></script>
-  <script>
+    <script>
     const urlParams = new URLSearchParams(window.location.search);
     const recipeId = urlParams.get('id');
     const loadingEl = document.getElementById('loading');
     const formEl = document.getElementById('editRecipeForm');
     const errorEl = document.getElementById('errorMsg');
     const backLink = document.getElementById('backLink');
-    
 
     if (!recipeId) window.location.href = '/';
     backLink.href = `/recipe.html?id=${recipeId}`;
@@ -141,6 +140,7 @@
         loadingEl.classList.add('d-none');
         errorEl.textContent = err.message;
         errorEl.classList.remove('d-none');
+        console.error(err);
       }
     }
 
@@ -159,22 +159,19 @@
       const prep_time = document.getElementById('prep_time').value;
       const description = document.getElementById('description').value;
       const image_url = document.getElementById('image_url').value;
+      const instructions = document.getElementById('instructions').value;
 
       const ingredients = Array.from(document.querySelectorAll('.ingredient-row')).map(row => ({
         name: row.querySelector('.ing-name').value.trim(),
         quantity: row.querySelector('.ing-qty').value.trim()
       })).filter(ing => ing.name !== '');
 
-      const instructions = document.getElementById('instructions').value;
-      // Add to JSON payload:
-      body: JSON.stringify({ title, cuisine, prep_time, description, image_url, instructions, ingredients })
-
       try {
         const res = await fetch(`/api/recipes/${recipeId}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ title, cuisine, prep_time, description, ingredients })
+          body: JSON.stringify({ title, cuisine, prep_time, description, image_url, instructions, ingredients })
         });
 
         const data = await res.json();

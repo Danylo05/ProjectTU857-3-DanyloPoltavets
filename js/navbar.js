@@ -10,20 +10,39 @@ async function updateNavbar() {
 
   if (data.user) {
       // User is logged in
+          if (data.user) {
+      // User is logged in
       navContainer.innerHTML = `
-        <li class="nav-item">
-          <a class="nav-link" href="/my-recipes.html">My Favourites</a>
+        <li class="nav-item d-flex align-items-center mb-2 mb-lg-0">
+          <a class="nav-link nav-btn nav-btn-fav" href="/my-recipes.html">❤️ My Favourites</a>
         </li>
-         <li class="nav-item">
-          <a class="nav-link" href="/add-recipe.html">Add Recipe</a>
+        <li class="nav-item d-flex align-items-center mb-2 mb-lg-0">
+          <a class="nav-link nav-btn nav-btn-add" href="/add-recipe.html">+ Add Recipe</a>
         </li>
-        <li class="nav-item">
-          <span class="nav-link text-primary fw-bold ms-lg-3">Hi, ${escapeHtml(data.user.username)}</span>
+        <li class="nav-item d-flex align-items-center ms-lg-3 mb-2 mb-lg-0">
+          <span class="user-badge">Hi, ${escapeHtml(data.user.username)}</span>
         </li>
-        <li class="nav-item">
-          <button id="logoutBtn" class="btn btn-outline-secondary btn-sm mt-1 ms-lg-2">Log out</button>
+        <li class="nav-item d-flex align-items-center ms-lg-2">
+          <button id="logoutBtn" class="btn btn-outline-secondary btn-sm btn-logout">Log out</button>
         </li>
       `;
+
+      // Add logout listener
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        window.location.href = '/';
+      });
+    } else {
+      // User is logged out
+      navContainer.innerHTML = `
+        <li class="nav-item d-flex align-items-center mb-2 mb-lg-0">
+          <a class="nav-link nav-btn nav-btn-fav" href="/login.html">Log in</a>
+        </li>
+        <li class="nav-item d-flex align-items-center">
+          <a class="nav-link nav-btn nav-btn-add" href="/register.html">Register</a>
+        </li>
+      `;
+    }
 
       // Add logout listener
       document.getElementById('logoutBtn').addEventListener('click', async () => {

@@ -1,12 +1,25 @@
+/* Google Fonts Import */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap');
+
+
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  font-family: 'Poppins', sans-serif;
+  background-color: #fcfbfa; /* A very subtle warm off-white background */
+  color: #333;
+}
+
+h1, h2, h3, h4, h5, .navbar-brand {
+  font-family: 'Playfair Display', serif;
+  color: #2c3e50;
 }
 
 main {
   flex: 1;
 }
+
 
 .card {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -15,4 +28,130 @@ main {
 .card:hover {
   transform: translateY(-3px);
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+
+/* Change the primary buttons to a warm color */
+.btn-primary {
+  background-color: #e67e22 !important; /* Warm orange */
+  border-color: #e67e22 !important;
+  font-weight: 500;
+  border-radius: 50rem; /* Makes the buttons pill-shaped */
+  padding: 8px 24px;
+}
+
+.btn-primary:hover {
+  background-color: #d35400 !important;
+  border-color: #d35400 !important;
+}
+
+/* Change the time badge to match */
+.badge.bg-primary {
+  background-color: #f39c12 !important;
+}
+
+
+.card {
+  border: none;
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden; /* Keeps the image inside the rounded corners */
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Round the top of the images inside the cards */
+.card-img-top {
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+}
+
+
+.navbar {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.navbar-brand {
+  font-size: 1.5rem;
+  color: #e67e22 !important; /* Make the logo orange */
+}
+
+
+.form-control, .form-select {
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  padding: 10px 15px;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: #e67e22;
+  box-shadow: 0 0 0 0.25rem rgba(230, 126, 34, 0.25);
+}
+
+/* --- Navbar Buttons --- */
+.nav-btn {
+  border-radius: 50rem; /* Pill shape */
+  padding: 6px 18px !important;
+  margin: 5px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+/* Favourites Button */
+.nav-btn-fav {
+  color: #d35400 !important;
+}
+.nav-btn-fav:hover {
+  background-color: #fdf2e9;
+  transform: translateY(-1px);
+}
+
+/* Add Recipe Button */
+.nav-btn-add {
+  border-color: #e67e22;
+  color: #e67e22 !important;
+}
+.nav-btn-add:hover {
+  background-color: #e67e22;
+  color: white !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(230, 126, 34, 0.3);
+}
+
+/* --- User Greeting Badge --- */
+.user-badge {
+  background: linear-gradient(135deg, #fdfbfb 0%, #f6e6d5 100%);
+  color: #d35400;
+  border: 1px solid #f6d2b3;
+  border-radius: 50rem;
+  padding: 6px 16px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.95rem;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.user-badge::before {
+  content: '👤';
+  margin-right: 8px;
+  font-size: 1.1rem;
+}
+
+/* Tweak the logout button to match */
+.btn-logout {
+  border-radius: 50rem;
+  font-weight: 500;
+  padding: 6px 16px;
+  transition: all 0.2s ease;
+}
+.btn-logout:hover {
+  background-color: #f8f9fa;
+  color: #dc3545;
+  border-color: #dc3545;
 }
