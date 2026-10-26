@@ -38,7 +38,7 @@ async function loadRecipes() {
   // 4. Build the URL
   const url = params.toString() ? `/api/recipes?${params}` : '/api/recipes';
   
-  console.log("FETCHING:", url); // Keep this so we can test!
+  //console.log("FETCHING:", url); // Testing: log the URL being fetched
 
   loadingEl.classList.remove('d-none');
   errorEl.classList.add('d-none');

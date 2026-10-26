@@ -1,3 +1,5 @@
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const express = require('express');
 const path = require('path');
 const session = require('express-session'); // For session management
@@ -6,6 +8,37 @@ const { router: authRouter, requireLogin } = require('./auth'); // Import auth r
 require('dotenv').config();
 
 const app = express();
+
+// Security: Set HTTP headers
+app.use(helmet({
+  contentSecurityPolicy: false, // Turned off so your images and Bootstrap load properly
+  hsts: false, // Turned off for local development (not HTTPS)
+}));
+
+// Security: Rate limiting (Max 100 requests per 15 minutes per IP)
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, 
+  max: 100, 
+  message: { error: 'Too many requests, please try again later.' }
+});
+app.use('/api', limiter);
+
+// General API limiter (Generous: 500 requests per 15 mins)
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, 
+  max: 500, 
+  message: { error: 'Too many requests, please try again later.' }
+});
+app.use('/api', apiLimiter);
+
+// Strict Auth limiter (Max 10 login attempts per 15 mins to stop hackers)
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many login attempts. Please try again in 15 minutes.' }
+});
+app.use('/api/auth/login', authLimiter);
+app.use('/api/auth/register', authLimiter);
 
 // Parse JSON request bodies
 app.use(express.json());
