@@ -55,6 +55,12 @@
                 <label for="description" class="form-label">Description</label>
                 <textarea class="form-control" id="description" rows="2"></textarea>
               </div>
+              
+              <!-- Image URL -->
+              <div class="mb-3">
+                <label for="image_url" class="form-label">Image URL (Optional)</label>
+                <input type="url" class="form-control" id="image_url" placeholder="https://example.com/image.jpg">
+              </div>
 
               <!-- INGREDIENTS SECTION -->
               <div class="mb-4">
@@ -113,6 +119,7 @@
         document.getElementById('cuisine').value = recipe.cuisine || '';
         document.getElementById('prep_time').value = recipe.prep_time || '';
         document.getElementById('description').value = recipe.description || '';
+        document.getElementById('image_url').value = recipe.image_url || '';
         
         // Load ingredients
         if (recipe.ingredients && recipe.ingredients.length > 0) {
@@ -144,6 +151,7 @@
       const cuisine = document.getElementById('cuisine').value;
       const prep_time = document.getElementById('prep_time').value;
       const description = document.getElementById('description').value;
+      const image_url = document.getElementById('image_url').value;
 
       const ingredients = Array.from(document.querySelectorAll('.ingredient-row')).map(row => ({
         name: row.querySelector('.ing-name').value.trim(),

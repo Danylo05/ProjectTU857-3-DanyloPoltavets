@@ -164,15 +164,14 @@ app.delete('/api/favourites/:recipeId', requireLogin, async (req, res) => {
 // POST /api/recipes — create a new recipe (protected)
 app.post('/api/recipes', requireLogin, async (req, res) => {
   try {
-    const { title, cuisine, prep_time, description, ingredients } = req.body;
-
+    const { title, cuisine, prep_time, description, image_url, ingredients } = req.body;
     if (!title) return res.status(400).json({ error: 'Title is required' });
 
     // 1. Insert the recipe
     const result = await pool.query(
-      `INSERT INTO recipes (title, cuisine, prep_time, description, user_id)
-       VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [title, cuisine || null, prep_time || null, description || null, req.session.user.id]
+      `INSERT INTO recipes (title, cuisine, prep_time, description, image_url, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      [title, cuisine || null, prep_time || null, description || null, image_url || null, req.session.user.id]
     );
     const newRecipe = result.rows[0];
 
@@ -199,16 +198,15 @@ app.post('/api/recipes', requireLogin, async (req, res) => {
 app.put('/api/recipes/:id', requireLogin, async (req, res) => {
   try {
     const recipeId = Number(req.params.id);
-    const { title, cuisine, prep_time, description, ingredients } = req.body;
-
+    const { title, cuisine, prep_time, description, image_url, ingredients } = req.body;
     if (!title) return res.status(400).json({ error: 'Title is required' });
 
     // 1. Update the recipe
     const result = await pool.query(
       `UPDATE recipes 
-       SET title = $1, cuisine = $2, prep_time = $3, description = $4
-       WHERE id = $5 AND user_id = $6 RETURNING *`,
-      [title, cuisine || null, prep_time || null, description || null, recipeId, req.session.user.id]
+       SET title = $1, cuisine = $2, prep_time = $3, description = $4, image_url = $5
+       WHERE id = $6 AND user_id = $7 RETURNING *`,
+      [title, cuisine || null, prep_time || null, description || null, image_url || null, recipeId, req.session.user.id]
     );
 
     if (result.rows.length === 0) {

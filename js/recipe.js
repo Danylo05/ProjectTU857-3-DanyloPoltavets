@@ -52,6 +52,12 @@ function renderRecipe(recipe) {
   document.getElementById('recipeCuisine').textContent = recipe.cuisine || 'Unknown cuisine';
   document.getElementById('recipeTime').textContent = `${recipe.prep_time} min`;
 
+  const imgEl = document.getElementById('recipeImage');
+  if (recipe.image_url) {
+    imgEl.src = recipe.image_url;
+    imgEl.style.display = 'block'; // Makes the hidden image visible
+  }
+
   const descEl = document.getElementById('recipeDescription');
   if (recipe.description) {
     descEl.textContent = recipe.description;

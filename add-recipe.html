@@ -55,6 +55,12 @@
                 <textarea class="form-control" id="description" rows="2"></textarea>
               </div>
 
+              <!-- Image URL -->
+              <div class="mb-3">
+                <label for="image_url" class="form-label">Image URL (Optional)</label>
+                <input type="url" class="form-control" id="image_url" placeholder="https://example.com/image.jpg">
+              </div>
+
               <!-- INGREDIENTS SECTION -->
               <div class="mb-4">
                 <label class="form-label">Ingredients</label>
@@ -109,6 +115,7 @@
       const cuisine = document.getElementById('cuisine').value;
       const prep_time = document.getElementById('prep_time').value;
       const description = document.getElementById('description').value;
+      const image_url = document.getElementById('image_url').value;
 
       // Collect ingredients from the rows
       const ingredients = Array.from(document.querySelectorAll('.ingredient-row')).map(row => ({
@@ -121,8 +128,8 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
-          body: JSON.stringify({ title, cuisine, prep_time, description, ingredients })
-        });
+          body: JSON.stringify({ title, cuisine, prep_time, description, image_url, ingredients })
+         });
 
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to save');
