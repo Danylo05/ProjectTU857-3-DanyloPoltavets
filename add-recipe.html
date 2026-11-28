@@ -112,44 +112,50 @@
     const recipeForm = document.getElementById('recipeForm');
     const errorMsg = document.getElementById('errorMsg');
 
-    recipeForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      errorMsg.classList.add('d-none');
+recipeForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  errorMsg.classList.add('d-none');
 
-      const title = document.getElementById('title').value;
-      const cuisine = document.getElementById('cuisine').value;
-      const prep_time = document.getElementById('prep_time').value;
-      const description = document.getElementById('description').value;
-      const image_url = document.getElementById('image_url').value;
-      const instructions = document.getElementById('instructions').value;
-      
-      // Add to JSON payload:
-      body: JSON.stringify({ title, cuisine, prep_time, description, image_url, instructions, ingredients })
+  const title        = document.getElementById('title').value.trim();
+  const cuisine      = document.getElementById('cuisine').value.trim();
+  const prep_time    = document.getElementById('prep_time').value;
+  const description  = document.getElementById('description').value.trim();
+  const image_url    = document.getElementById('image_url').value.trim();
+  const instructions = document.getElementById('instructions').value.trim();
 
-      // Collect ingredients from the rows
-      const ingredients = Array.from(document.querySelectorAll('.ingredient-row')).map(row => ({
-        name: row.querySelector('.ing-name').value.trim(),
-        quantity: row.querySelector('.ing-qty').value.trim()
-      })).filter(ing => ing.name !== ''); // Ignore empty rows
+  // Collect ingredients from the rows
+  const ingredients = Array.from(document.querySelectorAll('.ingredient-row')).map(row => ({
+    name: row.querySelector('.ing-name').value.trim(),
+    quantity: row.querySelector('.ing-qty').value.trim()
+  })).filter(ing => ing.name !== ''); // Ignore empty rows
 
-      try {
-        const res = await fetch('/api/recipes', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ title, cuisine, prep_time, description, image_url, ingredients })
-         });
-
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to save');
-
-        window.location.href = `/recipe.html?id=${data.id}`;
-
-      } catch (err) {
-        errorMsg.textContent = err.message;
-        errorMsg.classList.remove('d-none');
-      }
+  try {
+    const res = await fetch('/api/recipes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        title,
+        cuisine,
+        prep_time: prep_time ? Number(prep_time) : null,  
+        description,
+        image_url,
+        instructions,                                     
+        ingredients
+      })
     });
+
+    // Tolerate an empty/non-JSON error body instead of throwing a parse error
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Failed to save (HTTP ${res.status})`);
+
+    window.location.href = `/recipe.html?id=${data.id}`;
+
+  } catch (err) {
+    errorMsg.textContent = err.message;
+    errorMsg.classList.remove('d-none');
+  }
+});
   </script>
 </body>
 </html>
