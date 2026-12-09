@@ -62,8 +62,7 @@ router.get('/:id', async (req, res) => {
     if (recipeResult.rows.length === 0) return res.status(404).json({ error: 'Recipe not found' });
 
     const ingredientsResult = await pool.query('SELECT name, quantity FROM ingredients WHERE recipe_id = $1 ORDER BY id', [id]);
-    const reviewsResult = await pool.query('SELECT id, author_name, rating, comment, created_at FROM reviews WHERE recipe_id = $1 ORDER BY created_at DESC', [id]);
-
+    const reviewsResult = await pool.query('SELECT id, user_id, author_name, rating, comment, created_at FROM reviews WHERE recipe_id = $1 ORDER BY created_at DESC', [id]);
     res.json({
       ...recipeResult.rows[0],
       ingredients: ingredientsResult.rows,

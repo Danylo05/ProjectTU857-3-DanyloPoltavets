@@ -41,7 +41,7 @@
     const loadingEl = document.getElementById('loading');
     const errorEl = document.getElementById('error');
     const container = document.getElementById('recipes');
-
+    // Function to load favourite recipes
     async function loadFavourites() {
       try {
         const res = await fetch('/api/favourites', { credentials: 'include' });
@@ -61,7 +61,7 @@
           container.innerHTML = '<p class="text-secondary">You haven\'t saved any recipes yet!</p>';
           return;
         }
-
+        // Populate the container with recipe cards
         container.innerHTML = recipes.map(recipe => `
           <div class="col-12 col-md-6 col-lg-4">
             <a href="/recipe.html?id=${recipe.id}" class="text-decoration-none text-reset">

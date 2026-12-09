@@ -27,7 +27,7 @@ async function init() {
 }
 
 init();
-
+// Load a single recipe by ID
 async function loadRecipe(recipeId) {
   try {
     const res = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}`);
@@ -44,7 +44,7 @@ async function loadRecipe(recipeId) {
     showError(err.message || 'Could not load recipe.');
   }
 }
-
+// Render a single recipe
 function renderRecipe(recipe) {
   document.title = `${recipe.title} · Recipe App`;
 
@@ -80,20 +80,45 @@ function renderRecipe(recipe) {
 
   // Reviews
   const revList = document.getElementById('reviewsList');
-  if (recipe.reviews?.length) {
-    revList.innerHTML = recipe.reviews.map(rev => `
-      <div class="card mb-3">
+  
+  // Show the Add Review form if logged in
+  if (currentUser) {
+    document.getElementById('addReviewFormContainer').classList.remove('d-none');
+    setupAddReview(recipe.id);
+  }
+// Render reviews
+if (recipe.reviews?.length) {
+    revList.innerHTML = recipe.reviews.map(rev => {
+      const isOwner = currentUser && rev.user_id === currentUser.id;
+      
+      let ownerBtns = '';
+      if (isOwner) {
+        // SAFELY ENCODE THE COMMENT: This prevents quote errors in the inline onclick
+        const safeComment = JSON.stringify(rev.comment || '').replace(/"/g, '&quot;');
+        
+        ownerBtns = `
+          <div class="mt-2">
+            <button onclick="editReview(${rev.id}, ${rev.rating}, ${safeComment})" class="btn btn-sm btn-outline-secondary me-1">Edit</button>
+            <button onclick="deleteReview(${rev.id})" class="btn btn-sm btn-outline-danger">Delete</button>
+          </div>
+        `;
+      }
+
+      return `
+      <div class="card mb-3 shadow-sm">
         <div class="card-body">
           <div class="d-flex justify-content-between mb-1">
             <strong>${escapeHtml(rev.author_name)}</strong>
             <span class="text-warning">${'★'.repeat(rev.rating)}${'☆'.repeat(5 - rev.rating)}</span>
           </div>
           <p class="mb-0 text-secondary">${escapeHtml(rev.comment || '')}</p>
+          ${ownerBtns}
         </div>
       </div>
-    `).join('');
+      `;
+    }).join('');
   } else {
-    revList.innerHTML = '<p class="text-secondary">No reviews yet.</p>';
+    revList.innerHTML = '<p class="text-secondary">No reviews yet. Be the first!</p>';
   }
 
     // ---  Check ownership for Edit/Delete buttons ---
@@ -135,7 +160,7 @@ function renderRecipe(recipe) {
     instEl.innerHTML = '<span class="text-secondary">No instructions provided.</span>';
   }
 }
-
+// Show error message
 function showError(message) {
   loadingEl.classList.add('d-none');
   errorEl.textContent = message;
@@ -202,3 +227,78 @@ async function setupFavourites(recipeId) {
     }
   }
 }
+
+
+// --- REVIEW LOGIC ---
+
+function setupAddReview(recipeId) {
+  const form = document.getElementById('addReviewForm');
+  if (!form) return;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const rating = document.getElementById('reviewRating').value;
+    const comment = document.getElementById('reviewComment').value;
+
+    try {
+      const res = await fetch(`/api/recipes/${recipeId}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ rating: Number(rating), comment })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to submit review');
+
+      window.location.reload(); // Reload page to show new review
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+}
+
+// Attach to window so the inline HTML onclick can use them
+window.editReview = async function(reviewId, currentRating, currentComment) {
+  const newRating = prompt("Enter new rating (1-5):", currentRating);
+  if (newRating === null) return; // User cancelled
+  
+  const newComment = prompt("Edit your comment:", currentComment);
+  if (newComment === null) return;
+
+  if (newRating < 1 || newRating > 5) {
+    return alert("Rating must be between 1 and 5");
+  }
+
+  try {
+    const res = await fetch(`/api/reviews/${reviewId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ rating: Number(newRating), comment: newComment })
+    });
+
+    if (!res.ok) throw new Error('Failed to update review');
+    
+    window.location.reload(); // Refresh to show changes
+  } catch (err) {
+    alert(err.message);
+  }
+};
+
+window.deleteReview = async function(reviewId) {
+  if (!confirm("Are you sure you want to delete your review?")) return;
+
+  try {
+    const res = await fetch(`/api/reviews/${reviewId}`, {
+      method: 'DELETE',
+      credentials: 'include'
+    });
+
+    if (!res.ok) throw new Error('Failed to delete review');
+
+    window.location.reload(); // Refresh to remove the review
+  } catch (err) {
+    alert(err.message);
+  }
+};

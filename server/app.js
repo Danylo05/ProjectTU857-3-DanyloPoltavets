@@ -29,10 +29,12 @@ app.use(session({
 // Routes
 const recipeRoutes = require('./routes/recipes');
 const favouriteRoutes = require('./routes/favourites');
+const reviewRoutes = require('./routes/reviews');
 
 app.use('/api/auth', authRouter);
 app.use('/api/recipes', recipeRoutes);
 app.use('/api/favourites', favouriteRoutes);
+app.use('/api', reviewRoutes); 
 
 // Health check
 app.get('/api/health', (req, res) => {

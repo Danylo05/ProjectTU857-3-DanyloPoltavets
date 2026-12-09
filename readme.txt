@@ -1,5 +1,5 @@
 Project: Recipe App
-Student: Danylo Poltavets
+Student: Danylo Poltavets C23523819 TU857-3
 
 Prerequisites:
 - Node.js (v18 or higher)

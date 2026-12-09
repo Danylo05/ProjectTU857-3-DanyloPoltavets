@@ -77,6 +77,33 @@
 
         <div class="col-12 col-lg-7">
           <h2 class="h4 mb-3">Reviews</h2>
+          
+          <!-- FORM CRUD integration -->
+          <div id="addReviewFormContainer" class="card mb-4 d-none shadow-sm">
+            <div class="card-body">
+              <h3 class="h6 fw-bold mb-3">Leave a Review</h3>
+              <form id="addReviewForm">
+                <div class="mb-2">
+                  <select id="reviewRating" class="form-select form-select-sm" required>
+                    <option value="">Select Rating...</option>
+                    <option value="5">★★★★★ (5/5)</option>
+                    <option value="4">★★★★☆ (4/5)</option>
+                    <option value="3">★★★☆☆ (3/5)</option>
+                    <option value="2">★★☆☆☆ (2/5)</option>
+                    <option value="1">★☆☆☆☆ (1/5)</option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <textarea id="reviewComment" class="form-control form-control-sm" rows="2" placeholder="What did you think?" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">Submit Review</button>
+              </form>
+            </div>
+          </div>
+          <!-- END FORM CRUD integration -->
+
+          <div id="reviewsList"></div>
+        </div>
           <div id="reviewsList"></div>
         </div>
       </div>
